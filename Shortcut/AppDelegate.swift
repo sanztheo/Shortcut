@@ -29,7 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func repositionPanel() {
-        panelController?.reposition()
+        DispatchQueue.main.async { [weak self] in
+            self?.panelController?.reposition()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            self?.panelController?.reposition()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

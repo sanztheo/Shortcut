@@ -55,24 +55,29 @@ final class FloatingPanelController: NSObject, NSWindowDelegate {
     }
 
     func show() {
-        if let saved = loadSavedOrigin(), isOriginVisible(saved) {
-            panel.setFrameOrigin(saved)
-        } else {
-            applyDefaultPosition()
-        }
+        applyBestPosition()
         panel.orderFrontRegardless()
     }
 
     func reposition() {
-        if let saved = loadSavedOrigin(), isOriginVisible(saved) {
-            panel.setFrameOrigin(saved)
-        } else {
-            applyDefaultPosition()
-        }
+        applyBestPosition()
+        panel.orderFrontRegardless()
     }
 
     func windowDidMove(_ notification: Notification) {
         saveOrigin(panel.frame.origin)
+    }
+
+    private func applyBestPosition() {
+        if let saved = loadSavedOrigin() {
+            let clamped = clampedOrigin(saved)
+            panel.setFrameOrigin(clamped)
+            if clamped != saved {
+                saveOrigin(clamped)
+            }
+            return
+        }
+        applyDefaultPosition()
     }
 
     private func applyLock(_ locked: Bool) {
@@ -110,8 +115,20 @@ final class FloatingPanelController: NSObject, NSWindowDelegate {
         return NSPoint(x: x, y: y)
     }
 
-    private func isOriginVisible(_ origin: NSPoint) -> Bool {
+    private func clampedOrigin(_ origin: NSPoint) -> NSPoint {
         let panelRect = NSRect(origin: origin, size: PanelLayout.size)
-        return NSScreen.screens.contains { $0.frame.intersects(panelRect) }
+        let target = NSScreen.screens.first(where: { $0.frame.intersects(panelRect) })
+            ?? NSScreen.main
+            ?? NSScreen.screens.first
+        guard let screen = target else { return origin }
+        let bounds = screen.frame
+        let margin = PanelLayout.edgeMargin
+        let maxX = bounds.maxX - PanelLayout.size.width - margin
+        let maxY = bounds.maxY - PanelLayout.size.height - margin
+        let minX = bounds.minX + margin
+        let minY = bounds.minY + margin
+        let x = min(max(origin.x, minX), max(minX, maxX))
+        let y = min(max(origin.y, minY), max(minY, maxY))
+        return NSPoint(x: x, y: y)
     }
 }
