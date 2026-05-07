@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject private var state: PanelState
+
     var body: some View {
         HStack(spacing: 4) {
             ShortcutButton(
@@ -23,6 +25,12 @@ struct ContentView: View {
                 help: "Bureau suivant (Ctrl + →)",
                 action: ShortcutAction.switchSpaceRight
             )
+            ShortcutButton(
+                systemImage: state.isLocked ? "lock.fill" : "lock.open.fill",
+                help: state.isLocked ? "Déverrouiller pour déplacer" : "Verrouiller la position",
+                tint: state.isLocked ? .primary : .yellow,
+                action: { state.toggleLock() }
+            )
         }
         .padding(4)
         .background(
@@ -30,7 +38,7 @@ struct ContentView: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                        .strokeBorder(state.isLocked ? Color.white.opacity(0.12) : Color.yellow.opacity(0.55), lineWidth: 1)
                 )
         )
     }
@@ -39,6 +47,7 @@ struct ContentView: View {
 private struct ShortcutButton: View {
     let systemImage: String
     let help: String
+    var tint: Color = .primary
     let action: () -> Void
 
     @State private var isHovering = false
@@ -48,7 +57,7 @@ private struct ShortcutButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(tint)
                 .frame(width: 44, height: 30)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -64,6 +73,7 @@ private struct ShortcutButton: View {
 
 #Preview {
     ContentView()
-        .frame(width: 156, height: 40)
+        .environmentObject(PanelState())
+        .frame(width: 204, height: 40)
         .background(Color.black)
 }
