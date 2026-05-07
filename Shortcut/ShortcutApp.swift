@@ -2,16 +2,16 @@
 //  ShortcutApp.swift
 //  Shortcut
 //
-//  Created by ec2-user on 07/05/2026.
-//
 
 import SwiftUI
 
 @main
 struct ShortcutApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        Settings {
+            EmptyView()
         }
     }
 }
